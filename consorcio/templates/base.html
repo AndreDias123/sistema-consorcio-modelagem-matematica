@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Projeto Consórcio{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrapper">
+      <h2>Sistema Inteligente de Apoio ao Setor Comercial de Consórcio</h2>
+      <nav class="nav">
+        <a href="{{ url_for('home') }}">Início</a>
+        <a href="{{ url_for('modelagem') }}">Modelagem Matemática</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrapper">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

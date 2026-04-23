@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Modelagem Matemática{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <h1>Modelo matemático da proposta</h1>
+  <p>Preencha os dados para executar a análise matemática do consórcio.</p>
+</section>
+
+<section class="grid">
+  <article class="card">
+    <h3>Entradas do modelo</h3>
+    <form method="post">
+      <label>Tipo de cliente</label>
+      <select name="tipo_cliente" required>
+        <option value="PF">Pessoa Física</option>
+        <option value="PJ">Pessoa Jurídica</option>
+      </select>
+
+      <label>Renda mensal</label>
+      <input type="number" name="renda_mensal" step="0.01" value="5000" required>
+
+      <label>Valor do crédito</label>
+      <input type="number" name="valor_credito" step="0.01" value="30000" required>
+
+      <label>Prazo (meses)</label>
+      <select name="prazo" required>
+        <option value="24">24</option>
+        <option value="36" selected>36</option>
+        <option value="48">48</option>
+        <option value="60">60</option>
+      </select>
+
+      <label>Taxa administrativa mensal</label>
+      <input type="number" name="taxa_admin_mensal" step="0.0001" value="0.012" required>
+
+      <label>Documentos entregues</label>
+      <input type="number" name="documentos_entregues" value="8" required>
+
+      <label>Documentos totais</label>
+      <input type="number" name="documentos_totais" value="10" required>
+
+      <button type="submit">Executar cálculo</button>
+    </form>
+  </article>
+
+  <article class="card">
+    <h3>Fórmulas aplicadas</h3>
+    <p><strong>Capacidade de pagamento</strong><br>capacidade_pagamento = renda_mensal × 0,30</p>
+    <p><strong>Parcela estimada</strong><br>parcela = (valor_credito × (1 + taxa_admin_mensal × prazo)) ÷ prazo</p>
+    <p><strong>Comprometimento de renda</strong><br>comprometimento = parcela_mensal ÷ renda_mensal</p>
+    <p><strong>Score documental</strong><br>score_documental = documentos_entregues ÷ documentos_totais</p>
+    <p><strong>Nota da renda</strong><br>nota_renda = min(renda_mensal ÷ 15000, 1)</p>
+    <p><strong>Nota do comprometimento</strong><br>nota_comprometimento = 1 - comprometimento</p>
+    <p><strong>Score financeiro</strong><br>score_financeiro = (0,40 × nota_renda) + (0,35 × nota_comprometimento) + (0,25 × score_documental)</p>
+  </article>
+</section>
+{% endblock %}

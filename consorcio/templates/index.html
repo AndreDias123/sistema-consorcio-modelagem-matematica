@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}Início{% endblock %}
+
+{% block content %}
+<section class="hero hero-executiva">
+  <div class="hero-badge">Análise Comercial e Modelagem Matemática</div>
+
+  <div class="hero-layout">
+    <div class="hero-copy">
+      <h1>Sistema de Apoio à Análise Comercial de Consórcio</h1>
+      <p class="hero-subtitle">
+        Plataforma acadêmica para simulação de propostas, avaliação de viabilidade,
+        cálculo matemático detalhado e análise visual de cenários.
+      </p>
+
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="{{ url_for('modelagem') }}">Iniciar análise</a>
+      </div>
+    </div>
+
+    <div class="hero-panel">
+      <div class="hero-panel-card">
+        <span>Foco do sistema</span>
+        <strong>Viabilidade comercial</strong>
+      </div>
+      <div class="hero-panel-card">
+        <span>Abordagem</span>
+        <strong>Modelagem matemática aplicada</strong>
+      </div>
+      <div class="hero-panel-card">
+        <span>Saída analítica</span>
+        <strong>Cálculos, score e cenários</strong>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="executive-grid">
+  <article class="executive-card">
+    <div class="executive-icon">01</div>
+    <h3>Análise Matemática</h3>
+    <p>
+      Estrutura de cálculo com fórmulas, substituição numérica, resultados
+      obtidos e interpretação objetiva da proposta.
+    </p>
+  </article>
+
+  <article class="executive-card">
+    <div class="executive-icon">02</div>
+    <h3>Simulação de Cenários</h3>
+    <p>
+      Comparação entre prazos e impactos financeiros para apoiar a avaliação
+      da proposta em diferentes condições.
+    </p>
+  </article>
+
+  <article class="executive-card">
+    <div class="executive-icon">03</div>
+    <h3>Indicadores Visuais</h3>
+    <p>
+      Painel com gráficos e métricas para facilitar a leitura analítica e a
+      apresentação dos resultados.
+    </p>
+  </article>
+
+  <article class="executive-card">
+    <div class="executive-icon">04</div>
+    <h3>Apoio à Decisão</h3>
+    <p>
+      Classificação da proposta com base em score financeiro, comprometimento
+      de renda e consistência documental.
+    </p>
+  </article>
+</section>
+
+<section class="section-panel">
+  <div class="section-header">
+    <h2>Visão geral do fluxo analítico</h2>
+    <p>Sequência lógica utilizada no processamento da proposta.</p>
+  </div>
+
+  <div class="timeline-grid">
+    <div class="timeline-step">
+      <span>Etapa 1</span>
+      <strong>Entrada de dados</strong>
+      <p>Registro das variáveis do cliente e da proposta comercial.</p>
+    </div>
+
+    <div class="timeline-step">
+      <span>Etapa 2</span>
+      <strong>Execução do modelo</strong>
+      <p>Aplicação das fórmulas de capacidade, parcela, comprometimento e score.</p>
+    </div>
+
+    <div class="timeline-step">
+      <span>Etapa 3</span>
+      <strong>Visualização analítica</strong>
+      <p>Exibição dos cálculos detalhados, cenários e indicadores gráficos.</p>
+    </div>
+
+    <div class="timeline-step">
+      <span>Etapa 4</span>
+      <strong>Conclusão da análise</strong>
+      <p>Interpretação final da viabilidade da proposta.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

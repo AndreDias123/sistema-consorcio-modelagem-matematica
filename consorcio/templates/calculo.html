@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+
+{% block title %}Cálculo Matemático{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <h1>Cálculo matemático passo a passo</h1>
+  <p>Visualização completa das fórmulas, substituição, resultado, interpretação e vários gráficos.</p>
+</section>
+
+<section class="grid kpis">
+  <article class="kpi">
+    <span>Capacidade de pagamento</span>
+    <strong>R$ {{ "%.2f"|format(resultado.capacidade_pagamento) }}</strong>
+  </article>
+  <article class="kpi">
+    <span>Parcela estimada</span>
+    <strong>R$ {{ "%.2f"|format(resultado.parcela_mensal) }}</strong>
+  </article>
+  <article class="kpi">
+    <span>Comprometimento</span>
+    <strong>{{ "%.2f"|format(resultado.comprometimento * 100) }}%</strong>
+  </article>
+  <article class="kpi">
+    <span>Score financeiro</span>
+    <strong>{{ "%.2f"|format(resultado.score_financeiro * 100) }}%</strong>
+  </article>
+</section>
+
+<section class="card">
+  <h2>Resumo da decisão</h2>
+  <p><strong>Status:</strong> {{ resultado.status_comprometimento }}</p>
+  <p><strong>Recomendação:</strong> {{ resultado.recomendacao }}</p>
+  <p><strong>Melhor cenário:</strong> {{ resultado.melhor_cenario.prazo }} meses com score de {{ "%.2f"|format(resultado.melhor_cenario.score) }}%</p>
+</section>
+
+<section class="card">
+  <h2>Demonstração matemática</h2>
+  {% for passo in resultado.passos %}
+  <div class="calc-step">
+    <h3>{{ passo.titulo }}</h3>
+    <div class="calc-formula">Fórmula: {{ passo.formula }}</div>
+    <div class="calc-subst">Substituição: {{ passo.substituicao }}</div>
+    <div class="calc-result">Resultado: {{ passo.resultado }}</div>
+    <div class="calc-interp">Interpretação: {{ passo.interpretacao }}</div>
+  </div>
+  {% endfor %}
+</section>
+
+<section class="card">
+  <h2>Simulação de cenários</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Prazo</th>
+        <th>Parcela</th>
+        <th>Comprometimento</th>
+        <th>Score</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in resultado.cenarios %}
+      <tr>
+        <td>{{ c.prazo }} meses</td>
+        <td>R$ {{ "%.2f"|format(c.parcela) }}</td>
+        <td>{{ "%.2f"|format(c.comprometimento) }}%</td>
+        <td>{{ "%.2f"|format(c.score) }}%</td>
+        <td>{{ c.status }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="grid">
+  <article class="card"><h3>1. Comprometimento por cenário</h3><canvas id="grafico1"></canvas></article>
+  <article class="card"><h3>2. Score por prazo</h3><canvas id="grafico2"></canvas></article>
+  <article class="card"><h3>3. Documentação entregue x pendente</h3><canvas id="grafico3"></canvas></article>
+  <article class="card"><h3>4. Ranking de cenários</h3><canvas id="grafico4"></canvas></article>
+  <article class="card"><h3>5. Parcela por prazo</h3><canvas id="grafico5"></canvas></article>
+  <article class="card"><h3>6. Capacidade x parcela atual</h3><canvas id="grafico6"></canvas></article>
+  <article class="card"><h3>7. Composição do score</h3><canvas id="grafico7"></canvas></article>
+  <article class="card"><h3>8. Status dos cenários</h3><canvas id="grafico8"></canvas></article>
+  <article class="card"><h3>9. Renda x crédito</h3><canvas id="grafico9"></canvas></article>
+  <article class="card"><h3>10. Prazo x score em dispersão</h3><canvas id="grafico10"></canvas></article>
+  <article class="card"><h3>11. Prazo x comprometimento em área</h3><canvas id="grafico11"></canvas></article>
+  <article class="card"><h3>12. Score e comprometimento combinados</h3><canvas id="grafico12"></canvas></article>
+</section>
+
+<script>
+  const prazos = {{ resultado.cenarios | map(attribute='prazo') | list | tojson }};
+  const parcelas = {{ resultado.cenarios | map(attribute='parcela') | list | tojson }};
+  const comprometimentos = {{ resultado.cenarios | map(attribute='comprometimento') | list | tojson }};
+  const scores = {{ resultado.cenarios | map(attribute='score') | list | tojson }};
+  const docsEntregues = {{ resultado.entrada.documentos_entregues | tojson }};
+  const docsPendentes = {{ (resultado.entrada.documentos_totais - resultado.entrada.documentos_entregues) | tojson }};
+  const capacidade = {{ resultado.capacidade_pagamento | tojson }};
+  const parcelaAtual = {{ resultado.parcela_mensal | tojson }};
+  const rendaMensal = {{ resultado.entrada.renda_mensal | tojson }};
+  const valorCredito = {{ resultado.entrada.valor_credito | tojson }};
+  const notaRenda = {{ (resultado.nota_renda * 100) | tojson }};
+  const notaComp = {{ (resultado.nota_comprometimento * 100) | tojson }};
+  const notaDoc = {{ (resultado.score_documental * 100) | tojson }};
+
+  const statusLabels = ['Apto', 'Em análise', 'Não recomendado'];
+  const statusData = [
+    {{ resultado.cenarios | selectattr('status', 'equalto', 'Apto') | list | length }},
+    {{ resultado.cenarios | selectattr('status', 'equalto', 'Em análise') | list | length }},
+    {{ resultado.cenarios | selectattr('status', 'equalto', 'Não recomendado') | list | length }}
+  ];
+
+  new Chart(document.getElementById('grafico1'), {
+    type: 'bar',
+    data: { labels: prazos, datasets: [{ label: 'Comprometimento (%)', data: comprometimentos }] }
+  });
+
+  new Chart(document.getElementById('grafico2'), {
+    type: 'line',
+    data: { labels: prazos, datasets: [{ label: 'Score (%)', data: scores, fill: false, tension: 0.2 }] }
+  });
+
+  new Chart(document.getElementById('grafico3'), {
+    type: 'pie',
+    data: { labels: ['Entregues', 'Pendentes'], datasets: [{ data: [docsEntregues, docsPendentes] }] }
+  });
+
+  new Chart(document.getElementById('grafico4'), {
+    type: 'bar',
+    data: { labels: prazos.map(p => p + ' meses'), datasets: [{ label: 'Ranking por score', data: scores }] },
+    options: { indexAxis: 'y' }
+  });
+
+  new Chart(document.getElementById('grafico5'), {
+    type: 'bar',
+    data: { labels: prazos, datasets: [{ label: 'Parcela (R$)', data: parcelas }] }
+  });
+
+  new Chart(document.getElementById('grafico6'), {
+    type: 'bar',
+    data: {
+      labels: ['Capacidade de pagamento', 'Parcela atual'],
+      datasets: [{ label: 'Comparação (R$)', data: [capacidade, parcelaAtual] }]
+    }
+  });
+
+  new Chart(document.getElementById('grafico7'), {
+    type: 'radar',
+    data: {
+      labels: ['Nota renda', 'Nota comprometimento', 'Score documental'],
+      datasets: [{ label: 'Composição (%)', data: [notaRenda, notaComp, notaDoc] }]
+    }
+  });
+
+  new Chart(document.getElementById('grafico8'), {
+    type: 'doughnut',
+    data: { labels: statusLabels, datasets: [{ data: statusData }] }
+  });
+
+  new Chart(document.getElementById('grafico9'), {
+    type: 'bar',
+    data: {
+      labels: ['Renda mensal', 'Valor do crédito'],
+      datasets: [{ label: 'Valores (R$)', data: [rendaMensal, valorCredito] }]
+    }
+  });
+
+  new Chart(document.getElementById('grafico10'), {
+    type: 'scatter',
+    data: {
+      datasets: [{
+        label: 'Prazo x Score',
+        data: prazos.map((p, i) => ({x: p, y: scores[i]}))
+      }]
+    }
+  });
+
+  new Chart(document.getElementById('grafico11'), {
+    type: 'line',
+    data: {
+      labels: prazos,
+      datasets: [{ label: 'Comprometimento (%)', data: comprometimentos, fill: true, tension: 0.25 }]
+    }
+  });
+
+  new Chart(document.getElementById('grafico12'), {
+    type: 'line',
+    data: {
+      labels: prazos,
+      datasets: [
+        { label: 'Score (%)', data: scores, fill: false, tension: 0.2 },
+        { label: 'Comprometimento (%)', data: comprometimentos, fill: false, tension: 0.2 }
+      ]
+    }
+  });
+</script>
+{% endblock %}
